@@ -1,0 +1,66 @@
+﻿@model IEnumerable<BookRadar.Models.HistorialBusqueda>
+
+@{
+    ViewData["Title"] = "Historial";
+}
+
+<div class="container my-5">
+    <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+        <h2 class="mb-0">Historial de búsquedas</h2>
+        <div class="d-flex gap-2">
+            <a class="btn btn-primary" asp-controller="Home" asp-action="Index">🔍 Nueva búsqueda</a>
+
+            <form asp-action="LimpiarHistorial" asp-controller="Home" method="post" class="d-inline">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="btn btn-outline-danger">
+                    🧹 Limpiar historial
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <div class="card shadow-sm border-0">
+        <div class="card-body">
+            @if (Model != null && Model.Any())
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th scope="col">Fecha (local)</th>
+                                <th scope="col">Autor</th>
+                                <th scope="col">Título</th>
+                                <th scope="col">Año</th>
+                                <th scope="col">Editorial</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var h in Model)
+                            {
+                                <tr>
+                                    <td>@h.FechaConsulta.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</td>
+                                    <td>@h.Autor</td>
+                                    <td>@h.Titulo</td>
+                                    <td>@(h.AnioPublicacion?.ToString() ?? "-")</td>
+                                    <td>@(string.IsNullOrWhiteSpace(h.Editorial) ? "—" : h.Editorial)</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <div class="text-center text-muted py-4">
+                    <h5>No hay historial disponible 📚</h5>
+                    <p class="small mb-4">
+                        Realiza una búsqueda en la sección principal para comenzar a registrar tu historial.
+                    </p>
+                    <a class="btn btn-primary" asp-controller="Home" asp-action="Index">
+                        🔍 Ir a buscar libros
+                    </a>
+                </div>
+            }
+        </div>
+    </div>
+</div>

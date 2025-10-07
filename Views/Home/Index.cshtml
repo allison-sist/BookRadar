@@ -1,0 +1,67 @@
+﻿@model BookRadar.Models.ViewModels.SearchViewModel
+@{
+    ViewData["Title"] = "Buscar";
+}
+
+<div class="container my-5">
+    <h1 class="display-6 fw-bold text-center mb-2">Buscar libros por autor</h1>
+    <p class="text-center text-muted mb-4">Consulta Open Library y guarda tu historial en SQL Server.</p>
+
+    <div class="card shadow-sm border-0">
+        <div class="card-body">
+            <form asp-action="Index" asp-controller="Home" method="post" class="row g-3 align-items-end" novalidate>
+                @Html.AntiForgeryToken()
+                <div class="col-12 col-md-8">
+                    <label asp-for="Autor" class="form-label fw-semibold"></label>
+                    <input asp-for="Autor" class="form-control form-control-lg" placeholder="Ej: Gabriel García Márquez" />
+                    <span class="text-danger small" asp-validation-for="Autor"></span>
+                </div>
+                <div class="col-12 col-md-4 d-grid">
+                    <button type="submit" class="btn btn-primary btn-lg" aria-label="Buscar libros">🔍 Buscar</button>
+                </div>
+            </form>
+
+            @if (!string.IsNullOrEmpty(Model.Mensaje))
+            {
+                <div class="alert alert-warning mt-3 mb-0" role="alert">@Model.Mensaje</div>
+            }
+        </div>
+    </div>
+
+    @if (Model.Resultados != null && Model.Resultados.Any())
+    {
+        <div class="card shadow-sm border-0 mt-4">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="mb-0">Resultados (@Model.TotalResultados)</h5>
+                    <a class="btn btn-outline-secondary btn-sm" asp-controller="Home" asp-action="Historial">🕒 Ver historial</a>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-striped align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th scope="col">Título</th>
+                                <th scope="col">Año de publicación</th>
+                                <th scope="col">Editorial</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var r in Model.Resultados)
+                            {
+                                <tr>
+                                    <td>@r.Title</td>
+                                    <td>@(r.FirstPublishYear?.ToString() ?? "-")</td>
+                                    <td>@r.PublisherOrDash</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
